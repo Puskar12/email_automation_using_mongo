@@ -154,21 +154,29 @@ def update_user(id):
 
 @app.route("/start")
 def start_scheduler():
-  if scheduler.running:
-    return render_template('showerror.html', error_message = "Scheduler is already run in Background")
-  scheduler.start()
-  return redirect("/")
+    global scheduler
+    if scheduler and scheduler.running:
+        return render_template('showerror.html', error_message="Scheduler already running")
 
-@app.route('/stop')
-def stopscheduler():
-  if not scheduler.running:
-   return render_template('showerror.html', error_message = "Scheduler is already stoped")
-  scheduler.shutdown()   
-  return redirect('/')    
+    create_scheduler()
+    return redirect("/")
+
+
+@app.route("/stop")
+def stop_scheduler():
+    global scheduler
+    if not scheduler or not scheduler.running:
+        return render_template('showerror.html', error_message="Scheduler already stopped")
+
+    scheduler.shutdown()
+    scheduler = None
+    return redirect("/")
+ 
 
 @app.route("/status")
 def scheduler_status():
-    return {"running": scheduler.running}
+    return {"running": scheduler.running if scheduler else False}
+
 
 
 def job():
@@ -193,10 +201,16 @@ def job():
                     send_email(user)
 
 
-scheduler = BackgroundScheduler()
-scheduler.add_job(job, 'interval', seconds=20, id="email_scheduler")
+scheduler = None
+
+def create_scheduler():
+    global scheduler
+    scheduler = BackgroundScheduler()
+    scheduler.add_job(job, 'interval', seconds=20, id="email_scheduler")
+    scheduler.start()
+
+# scheduler.add_job(job, 'interval', seconds=20, id="email_scheduler")
 
 if __name__ == "__main__":
-    if not scheduler.running:
-        scheduler.start()
+    create_scheduler()
     app.run()
