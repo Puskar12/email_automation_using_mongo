@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{% block title %}Dashboard{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 min-h-screen">
+ 
+  <nav class="bg-gray-900 text-white px-6 py-4 flex items-center justify-between shadow">
+    <h2 class="text-xl font-semibold">Email Automation</h2>
+    
+<div class="flex gap-2 bg-gray-800 p-2 rounded-xl">
+
+  <a href="/"
+     class="px-4 py-2 rounded-lg text-sm font-medium
+     {% if active == 'home' %}
+       bg-white text-gray-900
+     {% else %}
+       text-white hover:bg-gray-700
+     {% endif %}">
+    Home
+  </a>
+
+  <a href="/emailForm"
+     class="px-4 py-2 rounded-lg text-sm font-medium
+     {% if active == 'emailForm' %}
+       bg-white text-gray-900
+     {% else %}
+       text-white hover:bg-gray-700
+     {% endif %}">
+    Add Email
+  </a>
+
+</div>
+  </nav>
+ 
+  <main class="max-w-7xl mx-auto px-6 py-8">
+    {% block content %}{% endblock %}
+  </main>
+
+</body>
+</html>
